@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VOID — Type Directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&family=Archivo+Black&family=Big+Shoulders+Display:wght@400;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&family=DM+Mono:wght@400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;500&family=Martian+Mono:wght@400;600&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --surface:#141518; --well:#101114; --void:#0A0B0C;
+    --text:#F2F3F4; --body:#9AA0A6; --muted:#6B7178; --accent:#C1FF00;
+    --rule:#2A2C31; --accent-dim:rgba(193,255,0,.25);
+    --carve:inset 2px 2px 5px rgba(4,5,6,.9), inset -1px -1px 2px rgba(255,255,255,.045);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--surface);color:var(--text);font-family:'Inter',sans-serif;padding:48px 6vw 96px;line-height:1.6}
+  .head{border-bottom:1px solid var(--rule);padding-bottom:20px;margin-bottom:48px;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px}
+  .mono{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted)}
+  h1.title{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:2rem;letter-spacing:-.02em}
+  .grid{display:flex;flex-direction:column;gap:20px}
+  .card{background:var(--well);border-radius:6px;box-shadow:var(--carve);padding:32px 36px}
+  .card .opt{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;flex-wrap:wrap;gap:8px}
+  .opt .name{color:var(--accent)}
+  .word{text-transform:uppercase;line-height:.9;color:var(--text);font-size:clamp(3rem,9vw,7rem);margin:4px 0 18px}
+  .role{display:flex;gap:32px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--rule);padding-top:18px}
+  .role .lbl{font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+  .btn{display:inline-block;padding:12px 22px;border-radius:8px;background:var(--well);box-shadow:var(--carve);color:var(--body);font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+  .samp{color:var(--body);font-size:1rem;max-width:46ch}
+  .note{color:var(--muted);font-size:.85rem;margin-top:14px}
+  .tiny{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+
+  /* per-direction faces */
+  .d1 .word{font-family:'Big Shoulders Display';font-weight:800;letter-spacing:.01em}
+  .d1 .lbl,.d1 .btn,.d1 .tiny{font-family:'IBM Plex Mono'} .d1 .samp{font-family:'IBM Plex Sans'}
+  .d2 .word{font-family:'Bricolage Grotesque';font-weight:800;letter-spacing:-.01em}
+  .d2 .lbl,.d2 .btn,.d2 .tiny{font-family:'JetBrains Mono'} .d2 .samp{font-family:'Inter'}
+  .d3 .word{font-family:'Syne';font-weight:800;letter-spacing:-.01em}
+  .d3 .lbl,.d3 .btn,.d3 .tiny{font-family:'Space Mono'} .d3 .samp{font-family:'Archivo'}
+  .d4 .word{font-family:'Unbounded';font-weight:800}
+  .d4 .lbl,.d4 .btn,.d4 .tiny{font-family:'Martian Mono';letter-spacing:.05em} .d4 .samp{font-family:'Archivo'}
+  .d5 .word{font-family:'Archivo Black';letter-spacing:-.01em}
+  .d5 .lbl,.d5 .btn,.d5 .tiny{font-family:'IBM Plex Mono'} .d5 .samp{font-family:'Archivo'}
+  .d6 .word{font-family:'Anton';letter-spacing:.005em}
+  .d6 .lbl,.d6 .btn,.d6 .tiny{font-family:'DM Mono'} .d6 .samp{font-family:'Inter'}
+</style>
+</head>
+<body>
+  <div class="head">
+    <h1 class="title">VOID — Type Directions</h1>
+    <span class="mono">CHOOSE A DIRECTION · DISPLAY / BODY / MONO</span>
+  </div>
+
+  <div class="grid">
+    <div class="card d1">
+      <div class="opt"><span class="mono name">01 — BLUEPRINT</span><span class="mono">BIG SHOULDERS DISPLAY · IBM PLEX SANS · IBM PLEX MONO</span></div>
+      <div class="word">VOID_MC</div>
+      <div class="role">
+        <span class="lbl" style="color:var(--accent)">SYSTEM_STATUS: ONLINE</span>
+        <span class="btn">DECONSTRUCT_ENGINEERING</span>
+        <span class="samp">Building high-leverage systems with a Zero-Slop philosophy.</span>
+      </div>
+      <div class="note">Tall, condensed, architectural — reads like engineering drawings. Packs big without overflow; strongest "technical architect" fit. Plex Mono is very legible small.</div>
+    </div>
+
+    <div class="card d2">
+      <div class="opt"><span class="mono name">02 — CONTEMPORARY BRUTALIST</span><span class="mono">BRICOLAGE GROTESQUE · INTER · JETBRAINS MONO</span></div>
+      <div class="word">VOID_MC</div>
+      <div class="role">
+        <span class="lbl" style="color:var(--accent)">SYSTEM_STATUS: ONLINE</span>
+        <span class="btn">DECONSTRUCT_ENGINEERING</span>
+        <span class="samp">Building high-leverage systems with a Zero-Slop philosophy.</span>
+      </div>
+      <div class="note">Characterful designed grotesque — awwwards-studio feel, distinctive but highly readable at any size. The safest "looks intentional everywhere" pick.</div>
+    </div>
+
+    <div class="card d3">
+      <div class="opt"><span class="mono name">03 — EDITORIAL / GALLERY</span><span class="mono">SYNE · ARCHIVO · SPACE MONO</span></div>
+      <div class="word">VOID_MC</div>
+      <div class="role">
+        <span class="lbl" style="color:var(--accent)">SYSTEM_STATUS: ONLINE</span>
+        <span class="btn">DECONSTRUCT_ENGINEERING</span>
+        <span class="samp">Building high-leverage systems with a Zero-Slop philosophy.</span>
+      </div>
+      <div class="note">Arty, wide, extra-bold — art-gallery meets tech. Most "designed" personality; Space Mono adds retro-terminal character.</div>
+    </div>
+
+    <div class="card d4">
+      <div class="opt"><span class="mono name">04 — KINETIC / BOUNCY</span><span class="mono">UNBOUNDED · ARCHIVO · MARTIAN MONO</span></div>
+      <div class="word">VOID_MC</div>
+      <div class="role">
+        <span class="lbl" style="color:var(--accent)">SYSTEM_STATUS: ONLINE</span>
+        <span class="btn">DECONSTRUCT_ENGINEERING</span>
+        <span class="samp">Building high-leverage systems with a Zero-Slop philosophy.</span>
+      </div>
+      <div class="note">Chunky, rounded, playful — the letterforms themselves feel bouncy, so they'd amplify the elastic drop-and-jiggle intro. Boldest, least "serious" of the set.</div>
+    </div>
+
+    <div class="card d5">
+      <div class="opt"><span class="mono name">05 — INDUSTRIAL GROTESQUE</span><span class="mono">ARCHIVO BLACK · ARCHIVO · IBM PLEX MONO</span></div>
+      <div class="word">VOID_MC</div>
+      <div class="role">
+        <span class="lbl" style="color:var(--accent)">SYSTEM_STATUS: ONLINE</span>
+        <span class="btn">DECONSTRUCT_ENGINEERING</span>
+        <span class="samp">Building high-leverage systems with a Zero-Slop philosophy.</span>
+      </div>
+      <div class="note">Wide, heavy, grounded American-grotesque. Commanding and neutral-industrial; one family (Archivo) covers display + body for a tight system.</div>
+    </div>
+
+    <div class="card d6">
+      <div class="opt"><span class="mono name">06 — CONDENSED POSTER (CURRENT)</span><span class="mono">ANTON · INTER · DM MONO</span></div>
+      <div class="word">VOID_MC</div>
+      <div class="role">
+        <span class="lbl" style="color:var(--accent)">SYSTEM_STATUS: ONLINE</span>
+        <span class="btn">DECONSTRUCT_ENGINEERING</span>
+        <span class="samp">Building high-leverage systems with a Zero-Slop philosophy.</span>
+      </div>
+      <div class="note">What's live now — for reference. Anton is striking but single-weight and can feel one-note; DM Mono is the one that gets too faint at small sizes.</div>
+    </div>
+  </div>
+</body>
+</html>

@@ -101,8 +101,8 @@ export const FlyingCursor = () => {
       >
         <path 
           d="M12 2L4.5 20.29L5.21 21L12 18L18.79 21L19.5 20.29L12 2Z" 
-          fill="var(--accent)" 
-          stroke="var(--bg)" 
+          fill="var(--accent)"
+          stroke="var(--surface)"
           strokeWidth="1"
         />
       </svg>

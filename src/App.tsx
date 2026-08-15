@@ -1,168 +1,280 @@
-import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
-import SplitType from 'split-type';
+import { useLayoutEffect, useRef, useState } from 'react';
+import type SplitType from 'split-type';
+import { gsap, ScrollTrigger } from './lib/gsap';
+import { initSmoothScroll, revealLines, revealClip, drawRule, reducedReveal } from './lib/reveal';
 import { FlyingCursor } from './components/FlyingCursor';
-import { TerminalOverlay } from './components/TerminalOverlay';
+import { Intro } from './components/Intro';
+import { site, statement, projects, archive, services, about, experience, socials } from './content';
 import './index.css';
 
-gsap.registerPlugin(ScrollTrigger);
+const isPh = (s: string) => s.startsWith('[') && s.endsWith(']');
 
-const S = {
-  accent: '#C1FF00',
-  muted: '#444444',
-  border: 'rgba(255, 255, 255, 0.05)',
-  red: '#FF3B30'
-};
+function Txt({ v }: { v: string }) {
+  return <span className={isPh(v) ? 'ph' : undefined}>{v}</span>;
+}
+
+function WorkLink({ href, children }: { href: string; children: string }) {
+  if (!href) return null;
+  if (isPh(href)) return <span className="work-link ph">{children} ↗</span>;
+  return (
+    <a className="work-link" href={href} target="_blank" rel="noreferrer">
+      {children} ↗
+    </a>
+  );
+}
+
+function WorkImage({ src, alt }: { src: string; alt: string }) {
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  if (!src) {
+    return <div className="media-slot"></div>;
+  }
+  return (
+    <>
+      <div className="media-fallback"></div>
+      {!failed && (
+        <img
+          src={src}
+          alt={alt}
+          loading="lazy"
+          style={{ opacity: loaded ? 1 : 0 }}
+          onLoad={() => setLoaded(true)}
+          onError={() => setFailed(true)}
+        />
+      )}
+    </>
+  );
+}
+
+function Marquee({ text }: { text: string }) {
+  const chunk = (
+    <>
+      {Array.from({ length: 6 }, (_, i) => (
+        <span key={i}>
+          {text} <span className="star">✦</span>
+        </span>
+      ))}
+    </>
+  );
+  return (
+    <div className="marquee" aria-hidden="true">
+      <div className="marquee-track">
+        <div className="marquee-chunk">{chunk}</div>
+        <div className="marquee-chunk">{chunk}</div>
+      </div>
+    </div>
+  );
+}
+
+function StatementTitle() {
+  const amp = statement.title.indexOf('&');
+  if (amp === -1) return <>{statement.title}</>;
+  return (
+    <>
+      {statement.title.slice(0, amp)}
+      <span className="tick">&amp;</span>
+      {statement.title.slice(amp + 1)}
+    </>
+  );
+}
 
 export default function App() {
-  const heroRef = useRef<HTMLHeadingElement>(null);
+  const rootRef = useRef<HTMLElement>(null);
+  const [introDone, setIntroDone] = useState(false);
 
-  useEffect(() => {
-    const lenis = new Lenis({ lerp: 0.1 });
-    function raf(time: number) { lenis.raf(time); requestAnimationFrame(raf); }
-    requestAnimationFrame(raf);
+  useLayoutEffect(() => {
+    if (introDone) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.scrollTo(0, 0);
+    return () => { document.body.style.overflow = prev; };
+  }, [introDone]);
 
-    // 1. Perspective Grid Movement
-    window.addEventListener('mousemove', (e) => {
-      const xPos = (e.clientX / window.innerWidth - 0.5) * 20;
-      const yPos = (e.clientY / window.innerHeight - 0.5) * 20;
-      gsap.to('.blueprint-lines', {
-        rotateX: 60 + yPos,
-        rotateZ: xPos,
-        duration: 1,
-        ease: 'power2.out'
-      });
-    });
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root || !introDone) return;
 
-    // 2. Glitch Text Interaction
-    if (heroRef.current) {
-      const split = new SplitType(heroRef.current, { types: 'chars' });
-      split.chars?.forEach((char) => {
-        char.addEventListener('mouseenter', () => {
-          gsap.to(char, { 
-            skewX: 20, 
-            x: Math.random() * 10 - 5,
-            color: S.accent,
-            duration: 0.1,
-            repeat: 3,
+    const smooth = initSmoothScroll();
+    const mm = gsap.matchMedia();
+
+    mm.add(
+      {
+        motion: '(prefers-reduced-motion: no-preference)',
+        reduce: '(prefers-reduced-motion: reduce)',
+      },
+      (context) => {
+        const { reduce } = context.conditions as { reduce: boolean };
+        const q = gsap.utils.selector(root);
+        const splits: SplitType[] = [];
+
+        if (reduce) {
+          q<HTMLElement>('.reveal-lines, .reveal-image, .draw-rule').forEach(reducedReveal);
+          gsap.set('.scroll-progress', { scaleX: 1 });
+          return;
+        }
+
+        gsap.to('.scroll-progress', {
+          scaleX: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: document.documentElement,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: true,
+          },
+        });
+
+        q<HTMLElement>('.reveal-lines').forEach((el) => splits.push(revealLines(el)));
+        q<HTMLElement>('.reveal-image').forEach((el) => revealClip(el, 'left'));
+        q<HTMLElement>('.draw-rule').forEach((el) => drawRule(el));
+
+        // Bouncy, wiggly gallery effect
+        q<HTMLElement>('.float-y').forEach((el, i) => {
+          const depth = (i % 3) + 1;
+          gsap.to(el, {
+            y: 35 * depth,
+            rotation: i % 2 === 0 ? 3 : -3,
+            duration: 2.2 + (i * 0.3),
+            ease: 'sine.inOut',
             yoyo: true,
-            onComplete: () => gsap.to(char, { skewX: 0, x: 0, color: '#fff' })
+            repeat: -1,
           });
         });
-      });
-    }
 
-    return () => lenis.destroy();
-  }, []);
+        const wave = gsap.timeline({ repeat: -1, repeatDelay: 3.2, delay: 1.2 });
+        wave
+          .to('.logo-letter', { yPercent: -35, duration: 0.22, ease: 'power2.out', stagger: 0.05 })
+          .to('.logo-letter', { yPercent: 0, duration: 0.55, ease: 'bounce.out', stagger: 0.05 }, '<0.18');
 
-  const projects = [
-    { 
-      id: 'SEC_01', 
-      title: 'Caelestia_MMORPG', 
-      metrics: ['TPS: 20.0', 'LATENCY: -40%'],
-      desc: 'Architected a custom RPG core on Paper 1.21. Optimized universal command interception by implementing a high-speed permission-gate, reducing server-tick overhead by 0.5ms per player input.',
-      tags: ['JAVA', 'SKRIPT-REFLECT', 'REDIS'],
-      img: 'https://images.unsplash.com/photo-1614850523296-d8c1af93d400?q=80&w=2070' 
-    },
-    { 
-      id: 'AUTO_02', 
-      title: 'LeadGen_Autonomous', 
-      metrics: ['CONCURRENCY: 5x', 'SECURITY: SQLi_SAFE'],
-      desc: 'Developed an autonomous sales engine using Gemini 2.0. Engineered a secure SQLite layer with column-whitelisting and a Semaphore-controlled async pipeline to handle 500+ daily qualified leads.',
-      tags: ['PYTHON', 'PLAYWRIGHT', 'SQLITE'],
-      img: 'https://images.unsplash.com/photo-1639762681485-074b7f938ba0?q=80&w=2070' 
-    },
-    { 
-      id: 'UI_03', 
-      title: 'AuviaMart_V3', 
-      metrics: ['FPS: 60', 'RE-RENDERS: MINIMAL'],
-      desc: 'Zero-Slop React 19 storefront. Solved high-frequency data rendering bottlenecks by batching WebSocket log streams, ensuring fluid GSAP interaction even under heavy backend load.',
-      tags: ['REACT_19', 'GSAP', 'FIREBASE'],
-      img: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=2070' 
-    }
-  ];
+        document.fonts?.ready.then(() => ScrollTrigger.refresh());
+
+        return () => {
+          splits.forEach((s) => s.revert());
+        };
+      },
+    );
+
+    return () => {
+      mm.revert();
+      smooth.destroy();
+    };
+  }, [introDone]);
 
   return (
-    <main>
+    <main ref={rootRef}>
+      {!introDone && <Intro onDone={() => setIntroDone(true)} />}
       <FlyingCursor />
-      <TerminalOverlay />
+      <div className="scroll-progress" />
       <div className="noise-overlay" />
-      <div className="blueprint-lines" />
 
-      {/* HEADER HUD */}
-      <nav className="container flex-between" style={{ position: 'fixed', top: 0, width: '100%', padding: '30px 6vw', zIndex: 100 }}>
-        <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
-          <div style={{ width: '8px', height: '8px', backgroundColor: S.accent, borderRadius: '50%' }} className="cursor-blink" />
-          <span className="label" style={{ color: '#fff' }}>SYSTEM_STATUS: ONLINE</span>
-        </div>
-        <div style={{ display: 'flex', gap: '30px' }}>
-          <a href="#work" className="label" style={{ textDecoration: 'none' }}>[ VIEW_ARCHIVE ]</a>
-          <a href="#contact" className="label" style={{ textDecoration: 'none', color: S.accent }}>[ INITIATE_CONTACT ]</a>
+      <nav className="site-nav">
+        <a href="#top" className="logo" aria-label={`${site.wordmark} — home`}>
+          {site.wordmark.split('').map((ch, i) => (
+            <span className="logo-letter" key={i} aria-hidden="true">{ch}</span>
+          ))}
+        </a>
+        <div className="nav-links">
+          <a href="#work" className="nav-link">Work</a>
+          <a href="#about" className="nav-link">About</a>
         </div>
       </nav>
 
-      {/* HERO SECTION */}
-      <section className="container" style={{ height: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-        <div style={{ borderLeft: `1px solid ${S.accent}`, paddingLeft: '30px' }}>
-          <span className="label" style={{ color: S.accent, marginBottom: '20px', display: 'block' }}>
-            ID: VOID_MC // ROLE: TECHNICAL_ARCHITECT
-          </span>
-          <h1 ref={heroRef} style={{ fontSize: 'clamp(4rem, 15vw, 18rem)', textTransform: 'uppercase', marginBottom: '20px' }}>
-            VOID_MC
-          </h1>
-          <p style={{ maxWidth: '50ch', fontSize: '1.2rem', color: '#888', fontWeight: 300, lineHeight: 1.6 }}>
-            Building high-leverage systems with a <span style={{ color: '#fff' }}>Zero-Slop</span> philosophy. I specialize in backend efficiency, autonomous automation, and high-precision interaction.
-          </p>
+      <section id="top" className="statement container">
+        <h1 className="statement-title reveal-lines"><StatementTitle /></h1>
+        <div className="statement-foot">
+          <p className="body-copy"><Txt v={statement.sub} /></p>
         </div>
       </section>
 
-      {/* PROJECTS SECTION */}
-      <section id="work" className="container" style={{ paddingBottom: '200px' }}>
-        <div className="flex-between" style={{ marginBottom: '100px', borderBottom: `1px solid ${S.border}`, paddingBottom: '20px' }}>
-          <span className="label">PROJECT_LOG_FILE // 2024</span>
-          <span className="label">SORT: BY_COMPLEXITY</span>
+      <Marquee text="Editorial Gallery" />
+
+      <section id="work" className="section work container gallery-container">
+        <h2 className="section-title reveal-lines">Selected Work</h2>
+
+        <div className="gallery-layout">
+          {projects.map((p, i) => (
+            <article key={p.index} className={`work-card-bouncy float-y item-${i % 4}`}>
+              <div className="work-media reveal-image">
+                <WorkImage src={p.img} alt={p.title} />
+              </div>
+              <div className="work-card-bouncy-info">
+                <h2 className="work-title reveal-lines"><Txt v={p.title} /></h2>
+                <p className="work-desc"><Txt v={p.desc} /></p>
+                <WorkLink href={p.link}>View project</WorkLink>
+              </div>
+            </article>
+          ))}
         </div>
 
-        {projects.map((p) => (
-          <div key={p.id} className="project-card" style={{ border: `1px solid ${S.border}`, padding: '40px', background: 'rgba(255,255,255,0.01)', marginBottom: '100px' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '40px' }}>
-              <div style={{ gridColumn: '1 / span 7' }}>
-                <div className="project-image-container" style={{ borderRadius: '0' }}>
-                  <img src={p.img} className="project-image" alt={p.title} />
+        <div className="archive">
+          {archive.map((a, i) => (
+            <div className="archive-row" key={i}>
+              <span className="title"><Txt v={a.title} /></span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="services" className="section container">
+        <h2 className="section-title reveal-lines">What I do</h2>
+        <div className="services-grid-bouncy">
+          {services.map((s, i) => (
+            <div className="service-bouncy float-y" key={i}>
+              <h3><Txt v={s.title} /></h3>
+              <ul>
+                {s.items.map((item, k) => <li key={k}><Txt v={item} /></li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="about" className="section container">
+        <h2 className="section-title reveal-lines">{site.name}</h2>
+        <div className="about-grid">
+          <div className="about-portrait reveal-image float-y">
+            {about.portrait ? (
+              <img src={about.portrait} alt={site.name} />
+            ) : (
+              <div className="media-slot"></div>
+            )}
+          </div>
+          <div className="about-main">
+            <p className="about-pull reveal-lines">{about.pull}</p>
+            {about.bio.map((para, i) => (
+              <p className="body-copy" key={i}><Txt v={para} /></p>
+            ))}
+            <div className="experience">
+              {experience.map((e, i) => (
+                <div className="exp-row" key={i}>
+                  <span className="role"><Txt v={e.role} /></span>
                 </div>
-              </div>
-              <div style={{ gridColumn: '8 / span 5', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                <div>
-                  <div className="flex-between" style={{ marginBottom: '20px' }}>
-                    <span className="label" style={{ color: S.accent }}>{p.id}</span>
-                    <div style={{ display: 'flex', gap: '10px' }}>
-                      {p.metrics.map(m => <span key={m} style={{ fontSize: '9px', color: '#555', border: '1px solid #222', padding: '2px 6px' }}>{m}</span>)}
-                    </div>
-                  </div>
-                  <h2 style={{ fontSize: '3.5rem', marginBottom: '20px' }}>{p.title}</h2>
-                  <p style={{ color: '#aaa', lineHeight: 1.7, fontSize: '1rem', marginBottom: '30px' }}>{p.desc}</p>
-                </div>
-                <div>
-                  <div style={{ display: 'flex', gap: '10px', marginBottom: '30px' }}>
-                    {p.tags.map(t => <span key={t} className="label" style={{ fontSize: '9px', opacity: 0.5 }}>#{t}</span>)}
-                  </div>
-                  <button className="magnetic-button" style={{ width: '100%', textAlign: 'center' }}>DECONSTRUCT_ENGINEERING</button>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
-        ))}
+        </div>
       </section>
 
-      {/* FOOTER */}
-      <footer className="container" style={{ padding: '100px 0', textAlign: 'center', borderTop: `1px solid ${S.border}` }}>
-        <h1 style={{ fontSize: 'clamp(3rem, 10vw, 10rem)', opacity: 0.1 }}>STAY_VOID</h1>
-        <div className="flex-between" style={{ marginTop: '50px' }}>
-          <span className="label">ENCRYPTION: ACTIVE</span>
-          <span className="label">VOID_MC@SYSTEM.CORE</span>
-          <span className="label">BUILT_IN_CLAUDE_CODE</span>
+      <Marquee text="Let's build together" />
+
+      <footer id="contact" className="footer container">
+        <a
+          href={isPh(site.email) ? '#contact' : `mailto:${site.email}`}
+          className="contact-cta float-y"
+        >
+          Say hello&nbsp;→
+        </a>
+        <div className="socials">
+          {socials.map((s, i) =>
+            isPh(s.href) ? (
+              <span className="work-link ph" key={i}>{s.label} ↗</span>
+            ) : (
+              <a className="work-link" href={s.href} key={i} target="_blank" rel="noreferrer">
+                {s.label} ↗
+              </a>
+            ),
+          )}
         </div>
       </footer>
     </main>
